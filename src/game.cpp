@@ -1,7 +1,7 @@
 #include "maze.hpp"
 
 namespace {
-Maze board;
+Maze board{};
 int player, moves, collected;
 int gems[3], shortcuts[3];
 constexpr int steps[] = {-Maze::width, 1, Maze::width, -1};
