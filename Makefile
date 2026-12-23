@@ -14,6 +14,7 @@ web: docs/game.wasm
 docs/game.wasm: src/game.cpp src/maze.hpp Makefile
 	$(ZIG) c++ -target wasm32-freestanding -std=c++17 -Oz -nostdlib -fno-exceptions -fno-rtti -fno-stack-protector \
 	  -Wl,--no-entry $(foreach fn,$(EXPORTS),-Wl,--export=$(fn)) src/game.cpp -o $@
+	chmod 644 $@
 
 serve: web
 	python3 -m http.server 8000 --directory docs
