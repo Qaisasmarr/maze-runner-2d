@@ -4,7 +4,7 @@ const direction = {ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3,w:0,d:1,s:2,a:
 const pad = n => String(n).padStart(2, '0');
 const format = ms => pad(Math.floor(ms/60000)) + ':' + pad(Math.floor(ms/1000)%60);
 let game, level=1, seed=143, phase='loading', start=0, elapsed=0, total=0;
-let lastStep=0, from=0, facing=false, guide=false, muted=false, audio;
+let lastStep=0, from=0, facing=false, hintDirection=-1, muted=false, audio;
 let held=[], repeatAt=0, swipe, visited=new Set();
 
 function chime(note, duration=.08) {
@@ -35,7 +35,8 @@ function loadLevel() {
   release();
   game.beginLevel(seed,level);
   from=game.position();
-  facing=guide=false;
+  facing=false;
+  hintDirection=-1;
   phase='ready';elapsed=lastStep=0;
   visited.clear();
   $('overlay').hidden=true;
@@ -106,7 +107,7 @@ function step(d) {
   lastStep=now; from=origin;
   if (d===1||d===3) facing=d===1;
   visited.add(origin);
-  guide=false;
+  hintDirection=-1;
   if (game.crystals()!==before) {
     buildMap(game,seed);updateStatus();chime(580+game.crystals()*100,.22);
   } else if (game.tile(game.position())===3 && !game.finished()) {
@@ -135,7 +136,7 @@ function frame(now) {
   const p=game.position(), progress=phase==='running'?Math.max(0,Math.min(1,(now-lastStep)/90)):1;
   const x=tileX(from)+(tileX(p)-tileX(from))*progress;
   const y=tileY(from)+(tileY(p)-tileY(from))*progress;
-  drawBoard(game,now,x,y,facing,progress<.85,visited,guide?game.hint():-1);
+  drawBoard(game,now,x,y,facing,progress<.85,visited,hintDirection);
   requestAnimationFrame(frame);
 }
 
@@ -146,7 +147,9 @@ $('reset').onclick=()=>{
   loadLevel();
 };
 $('hint').onclick=()=>{
-  if (phase==='ready'||phase==='running') {guide=true;chime(410);}
+  if (phase!=='ready' && phase!=='running') return;
+  if (hintDirection===-1) hintDirection=game.hint();
+  chime(410);
 };
 $('sound').onclick=()=>{
   muted=!muted;
