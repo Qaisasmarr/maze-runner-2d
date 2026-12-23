@@ -4,7 +4,7 @@
 struct Maze {
     static constexpr int width = 25, height = 15, size = width * height;
     static constexpr int start = width + 1, exit = size - width - 2;
-    bool floor[size]{};
+    bool floor[size];
     unsigned state;
 
     unsigned pick(unsigned count) {
