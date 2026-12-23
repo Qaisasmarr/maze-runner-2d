@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#19132f">
+<title>Maze Runner • Qais Alasmar</title>
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<main>
+  <h1><canvas width="90" height="13" id="title" aria-label="Maze Runner">Maze Runner</canvas></h1>
+  <section id="cabinet" aria-label="Maze Runner">
+    <header>
+      <div class="stat"><span>Level</span><b id="level">01<small> / 05</small></b></div>
+      <div class="stat"><span>Crystals</span><b id="gems" aria-label="0 of 3"><i></i><i></i><i></i></b></div>
+      <div class="stat"><span>Time</span><b id="clock">00:00</b></div>
+      <div class="tools">
+        <button id="sound" aria-label="Mute sounds" title="Sound (M)"><span class="speaker"></span></button>
+        <button id="reset" aria-label="Restart level" title="Restart (R)">↻</button>
+        <button id="pause" aria-label="Pause game" title="Pause (P)"><span class="bars"></span></button>
+      </div>
+    </header>
+    <div id="stage">
+      <canvas width="400" height="240" id="board" tabindex="0" aria-label="Maze. Use arrow keys or WASD to collect three crystals, then reach the portal."></canvas>
+      <section id="overlay" hidden>
+        <div>
+          <h2 id="heading">Paused</h2>
+          <p id="summary"></p>
+          <button id="continue">Resume</button>
+        </div>
+      </section>
+    </div>
+    <footer>
+      <div class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> <span>or</span> <kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> <span>Move</span></div>
+      <div id="objective" role="status">Loading maze…</div>
+      <button id="hint" title="Show next step (H)"><kbd>H</kbd> Hint</button>
+    </footer>
+  </section>
+  <div id="pad" aria-label="Movement controls">
+    <button data-dir="0" aria-label="Move up">▲</button>
+    <button data-dir="3" aria-label="Move left">◀</button>
+    <button data-dir="2" aria-label="Move down">▼</button>
+    <button data-dir="1" aria-label="Move right">▶</button>
+  </div>
+</main>
+<script src="sky.js"></script>
+<script src="art.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
