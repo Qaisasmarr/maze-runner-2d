@@ -1,0 +1,28 @@
+name: Game tests
+on:
+  push:
+    paths: ['src/**', 'tests/**', 'docs/**', 'Makefile', '.github/workflows/check.yml']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run native maze and game tests
+        run: make test
+      - name: Check browser scripts and the shipped game
+        run: |
+          for script in docs/*.js; do node --check "$script"; done
+          node tests/web.cjs
+      - name: Rebuild the WebAssembly engine and run its tests
+        run: |
+          python3 -m venv "$RUNNER_TEMP/zig-tools"
+          source "$RUNNER_TEMP/zig-tools/bin/activate"
+          python -m pip install ziglang==0.13.0
+          make -B web ZIG="python -m ziglang"
+          node tests/web.cjs
+          git diff --exit-code -- docs/game.wasm
