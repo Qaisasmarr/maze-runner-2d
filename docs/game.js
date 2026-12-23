@@ -3,7 +3,8 @@ const labels = ['Collect 3 crystals to unlock the portal', 'Find 2 more crystals
 const direction = {ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3,w:0,d:1,s:2,a:3};
 const pad = n => String(n).padStart(2, '0');
 const format = ms => pad(Math.floor(ms/60000)) + ':' + pad(Math.floor(ms/1000)%60);
-let game, level=1, seed=143, phase='loading', start=0, elapsed=0, total=0;
+let game, level=1, seed=143, phase='loading', start=0, elapsed=0;
+let total=0, totalMoves=0;
 let lastStep=0, from=0, facing=false, hintDirection=-1, muted=false, audio;
 let held=[], repeatAt=0, swipe, visited=new Set();
 
@@ -67,9 +68,8 @@ function showPanel(title,info,action) {
   $('continue').focus({preventScroll:true});
 }
 
-function levelStats() {
-  const moves=game.moveCount();
-  return format(elapsed)+'  ·  '+moves+(moves===1?' move':' moves');
+function stats(time, moves) {
+  return format(time)+'  ·  '+moves+(moves===1?' move':' moves');
 }
 
 function pause() {
@@ -81,7 +81,7 @@ function pause() {
     if (phase==='running') elapsed=performance.now()-start;
     phase='paused';
     $('clock').textContent=format(elapsed);
-    showPanel('Paused','Level '+level+' / 5\n'+levelStats(),'Resume');
+    showPanel('Paused','Level '+level+' / 5\n'+stats(elapsed,game.moveCount()),'Resume');
   }
 }
 
@@ -90,7 +90,9 @@ function next() {
   if (phase!=='won') return;
   if (level===5) {
     seed=Math.floor(Math.random()*2147483646)+1;
-    level=1;total=0;
+    level=1;
+    total=0;
+    totalMoves=0;
   } else {
     ++level;
     seed=(Math.imul(seed,1664525)+1013904223)>>>0;
@@ -102,9 +104,10 @@ function complete(now) {
   phase='won';
   elapsed=now-start;
   total+=elapsed;
+  totalMoves+=game.moveCount();
   $('clock').textContent=format(elapsed);
   chime(920,.32);
-  let line=levelStats();
+  let line=stats(elapsed,game.moveCount());
   if (level===5) {
     let best=total;
     try {
@@ -112,7 +115,7 @@ function complete(now) {
       localStorage.setItem('maze-runner.best',String(best));
       line+='\nBest run '+format(best);
     } catch { /* Storage is optional. */ }
-    showPanel('You escaped!','Total '+format(total)+'\nFinal maze '+line,'New run');
+    showPanel('You escaped!','Total '+stats(total,totalMoves)+'\nLevel 5 '+line,'New run');
   } else showPanel('Level clear!',line,'Next level');
 }
 
