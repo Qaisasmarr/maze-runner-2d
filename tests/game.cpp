@@ -2,6 +2,31 @@
 #include <iostream>
 #include "../src/game.cpp"
 
+void checkLockedPortal() {
+    beginLevel(143, 1);
+    constexpr int right = 1, down = 2;
+    auto move = [](int direction, int tiles) {
+        for (int i = 0; i < tiles; ++i) {
+            int moved = walk(direction);
+            assert(moved);
+        }
+    };
+
+    // The top corridor in the first maze bypasses all three crystals.
+    move(right, 20);
+    move(down, 4);
+    move(right, 2);
+    move(down, 8);
+    assert(position() == Maze::exit && crystals() == 0);
+    assert(!finished());
+
+    // The player can still follow a hint back out of the portal.
+    int direction = hint();
+    assert(direction >= 0 && direction < 4);
+    move(direction, 1);
+    assert(position() != Maze::exit);
+}
+
 void checkRestart() {
     constexpr unsigned seed = 143;
     beginLevel(seed, 1);
@@ -27,6 +52,7 @@ void checkRestart() {
 }
 
 int main() {
+    checkLockedPortal();
     checkRestart();
     for (int level = 1; level <= 5; ++level) {
         for (unsigned seed = 1; seed <= 200; ++seed) {
