@@ -24,7 +24,7 @@ function landscape() {
       rect(x,y-1,1,3,'#fff4d1');
     }
   }
-  const moonX=w*.865, moonY=h*.21, radius=Math.min(w*.057,h*.084);
+  const moonX=w*.865, moonY=h*(w<h ? .095 : .21), radius=Math.min(w*.057,h*.084);
   const halo=c.createRadialGradient(moonX,moonY,0,moonX,moonY,radius*2.5);
   halo.addColorStop(0,'#ffb87891');halo.addColorStop(1,'#ff7b8b00');
   rect(0,0,w,h,halo);
