@@ -7,6 +7,18 @@ let game, level=1, seed=143, phase='loading', start=0, elapsed=0, total=0;
 let lastStep=0, from=0, facing=false, hintDirection=-1, muted=false, audio;
 let held=[], repeatAt=0, swipe, visited=new Set();
 
+function setMuted(value) {
+  muted=value;
+  $('sound').classList.toggle('muted',muted);
+  $('sound').setAttribute('aria-label',muted?'Enable sounds':'Mute sounds');
+}
+
+try {
+  setMuted(localStorage.getItem('maze-runner.muted')==='true');
+} catch {
+  setMuted(false);
+}
+
 function chime(note, duration=.08) {
   if (muted || !window.AudioContext) return;
   try {
@@ -20,7 +32,7 @@ function chime(note, duration=.08) {
     volume.gain.exponentialRampToValueAtTime(.001,t+duration);
     voice.connect(volume).connect(audio.destination);
     voice.start();voice.stop(t+duration);
-  } catch { muted=true; }
+  } catch { setMuted(true); }
 }
 
 function updateStatus() {
@@ -158,9 +170,10 @@ $('hint').onclick=()=>{
   chime(410);
 };
 $('sound').onclick=()=>{
-  muted=!muted;
-  $('sound').classList.toggle('muted',muted);
-  $('sound').setAttribute('aria-label',muted?'Enable sounds':'Mute sounds');
+  setMuted(!muted);
+  try {
+    localStorage.setItem('maze-runner.muted',String(muted));
+  } catch { /* Keep the setting for this session if storage is blocked. */ }
   if(!muted) chime(540);
 };
 const actions={p:'pause',Escape:'pause',r:'reset',h:'hint',m:'sound'};
