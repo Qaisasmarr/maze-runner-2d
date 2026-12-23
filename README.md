@@ -1,52 +1,33 @@
 # Maze Runner 2D
 
-[Play in your browser](https://qaisasmarr.com/maze-runner-2d/) · [Game tests](https://github.com/Qaisasmarr/maze-runner-2d/actions/workflows/check.yml)
+[Play Maze Runner](https://qaisasmarr.com/maze-runner-2d/)
 
-Guide a fox through five mazes. Pick up three crystals to unlock the portal in the bottom-right corner. Watch the walls when you collect a crystal. A shortcut can open nearby.
+Collect all three crystals, then head for the portal in the bottom right. Keep an eye on the walls after each pickup. Sometimes a shortcut opens up behind you.
 
-The first campaign uses a fixed seed so you can compare routes. Finish level five and choose **New run** for a fresh set of mazes. Your fastest full run stays in this browser.
+**Can you finish level 3 in 92 moves?** Following every hint takes 102. The hint picks the closest crystal each time, so changing the order can save you a trip across the maze.
 
-| Action | Keyboard | Touch |
-| --- | --- | --- |
-| Move | Arrow keys or WASD | Swipe or use the directional pad |
-| Show the next step | H | Hint |
-| Pause or resume | P or Escape | Pause or Resume |
-| Restart the current level | R | Circular arrow |
-| Toggle sound | M | Speaker |
+Use WASD or the arrow keys to move. On a phone, swipe or use the D-pad. Press **H** for a hint, **R** to retry the level, **P** to pause and **M** to mute.
 
-The clock starts on your first successful move. Restarting a level resets its time and preserves completed levels. Pausing or switching tabs stops the clock.
+The first five mazes are the same for everyone. Choose **New run** after level 5 to get a different set.
 
-## How it works
+## Run it locally
 
-- [Maze generation](src/maze.hpp) uses iterative randomized depth-first search. Carving a spanning tree makes every room reachable. Opening extra walls creates alternate paths. Later levels have fewer of these openings.
-- [Game logic](src/game.cpp) spreads the crystals out by choosing the tile farthest from its nearest landmark. A breadth-first search finds the next step toward the closest remaining crystal or the exit. It optimizes one destination at a time, so you can beat the hint system by planning the entire trip.
-- [Browser client](docs/game.js) sends movement requests to the C++ engine compiled to WebAssembly. JavaScript handles the canvas, audio, input and clock. The environment and sprites are drawn with [Canvas](docs/art.js) without external assets.
-
-## Run locally
-
-The compiled game is checked in. With Python 3, run this from the repository root and open [localhost:8000](http://localhost:8000).
+The repo includes the compiled game. From the project folder, run
 
 ```sh
 python3 -m http.server 8000 --directory docs
 ```
 
-## Build and test
+Then open [localhost:8000](http://localhost:8000).
 
-Native tests require a C++17 compiler and Make. The browser build uses Zig 0.13.0 as a C++ cross-compiler. Node.js runs the WebAssembly tests.
+## Changing the game
 
-```sh
-make test
-make -B web
-node tests/web.cjs
-```
+The [maze generator](src/maze.hpp) and [game rules](src/game.cpp) are C++17. The browser runs that code as WebAssembly. [JavaScript](docs/game.js) handles input, sound and the clock, and [Canvas](docs/art.js) draws the maze.
 
-If Zig is unavailable on your PATH, use the Python package in a virtual environment.
+If you change the C++ code, rebuild with Zig 0.13.0 and commit the updated `docs/game.wasm` alongside your changes.
 
 ```sh
-python3 -m venv .venv
-. .venv/bin/activate
-python -m pip install ziglang==0.13.0
-make -B web ZIG="python -m ziglang"
+make test             # Run the C++ tests
+make -B web           # Rebuild game.wasm
+node tests/web.cjs    # Play through 250 mazes using hints
 ```
-
-The native tests check 1,000 generated mazes and solve 1,000 games. The browser module test solves another 250 games. GitHub Actions rebuilds the module and checks it against the shipped file. Commit the rebuilt `docs/game.wasm` alongside engine changes. GitHub Pages serves `docs/` from `main`.
