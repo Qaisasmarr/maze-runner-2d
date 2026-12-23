@@ -55,6 +55,11 @@ function showPanel(title,info,action) {
   $('continue').focus({preventScroll:true});
 }
 
+function levelStats() {
+  const moves=game.moveCount();
+  return format(elapsed)+'  ·  '+moves+(moves===1?' move':' moves');
+}
+
 function pause() {
   if (phase==='paused') {
     phase=game.moveCount()?'running':'ready';
@@ -63,7 +68,8 @@ function pause() {
   } else if (phase==='running'||phase==='ready') {
     if (phase==='running') elapsed=performance.now()-start;
     phase='paused';
-    showPanel('Paused','Level '+level+' / 5  ·  '+format(elapsed),'Resume');
+    $('clock').textContent=format(elapsed);
+    showPanel('Paused','Level '+level+' / 5\n'+levelStats(),'Resume');
   }
 }
 
@@ -86,7 +92,7 @@ function complete(now) {
   total+=elapsed;
   $('clock').textContent=format(elapsed);
   chime(920,.32);
-  let line=format(elapsed)+'  ·  '+game.moveCount()+' moves';
+  let line=levelStats();
   if (level===5) {
     let best=total;
     try {
