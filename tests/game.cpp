@@ -2,7 +2,32 @@
 #include <iostream>
 #include "../src/game.cpp"
 
+void checkRestart() {
+    constexpr unsigned seed = 143;
+    beginLevel(seed, 1);
+    int original[Maze::size];
+    for (int i = 0; i < Maze::size; ++i) original[i] = tile(i);
+
+    // This crystal opens a shortcut. Restarting must put the wall back.
+    while (crystals() == 0) {
+        assert(moveCount() < Maze::size);
+        int direction = hint();
+        assert(walk(direction));
+    }
+    bool opened = false;
+    for (int i = 0; i < Maze::size; ++i) {
+        if (original[i] == 0 && tile(i) == 1) opened = true;
+    }
+    assert(opened);
+
+    beginLevel(seed, 1);
+    assert(position() == Maze::start);
+    assert(moveCount() == 0 && crystals() == 0 && !finished());
+    for (int i = 0; i < Maze::size; ++i) assert(tile(i) == original[i]);
+}
+
 int main() {
+    checkRestart();
     for (int level = 1; level <= 5; ++level) {
         for (unsigned seed = 1; seed <= 200; ++seed) {
             beginLevel(seed, level);
